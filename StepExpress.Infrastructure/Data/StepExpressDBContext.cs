@@ -1,20 +1,27 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
+using StepExpress.Domain.Models.Entities;
 
 namespace StepExpress.Infrastructure.Data
 {
-    public  class StepExpressDBContext : DbContext
-    {
-        public StepExpressDBContext(DbContextOptions<StepExpressDBContext> options) : base(options)
-        {
-        }
-        public DbSet<StepExpress.Domain.Models.Entities.Driver> Drivers { get; set; }
-        public DbSet<StepExpress.Domain.Models.Entities.Truck> Trucks { get; set; }
-        public DbSet<StepExpress.Domain.Models.Entities.Route> Routes { get; set; }
+	public class StepExpressDbContext : DbContext
+	{
+		public StepExpressDbContext(DbContextOptions<StepExpressDbContext> options)
+			: base(options) { }
 
+		public DbSet<Truck> Trucks { get; set; }
+		public DbSet<Driver> Drivers { get; set; }
+		public DbSet<Route> Routes { get; set; }
+		public DbSet<User> Users { get; set; }
 
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			modelBuilder.Entity<User>(entity =>
+			{
+				entity.Property(u => u.Email).HasMaxLength(256);
+				entity.HasIndex(u => u.Email).IsUnique();
 
-    }
+				entity.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
+			});
+		}
+	}
 }

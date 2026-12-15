@@ -1,0 +1,20 @@
+using StepExpress.Domain.Interfaces;
+using StepExpress.Infrastructure.Data;
+
+namespace StepExpress.Infrastructure
+{
+	public class UnitOfWork : IUnitOfWork
+	{
+		private readonly StepExpressDbContext _context;
+
+		public UnitOfWork(StepExpressDbContext context)
+		{
+			_context = context;
+		}
+
+		public async Task SaveChangesAsync()
+		{
+			await _context.SaveChangesAsync();
+		}
+	}
+}

@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="StepExpress.Application/StepExpress.Application.csproj" />
-  <Project Path="StepExpress.Domain/StepExpress.Domain.csproj" />
-  <Project Path="StepExpress.Infrastructure/StepExpress.Infrastructure.csproj" />
-  <Project Path="StepExpress.WebAPI/StepExpress.WebAPI.csproj" />
+  <Project Path="StepExpress.Application/StepExpress.Application.csproj" Id="c0b36e36-1e64-4663-80f2-6eb3683d2911" />
+  <Project Path="StepExpress.Domain/StepExpress.Domain.csproj" Id="f9e07fd7-b61e-46be-b5b1-04ba4584bef5" />
+  <Project Path="StepExpress.Infrastructure/StepExpress.Infrastructure.csproj" Id="787c69fd-f594-415d-9e82-459456c9eb9f" />
+  <Project Path="StepExpress.WebAPI/StepExpress.WebAPI.csproj" Id="5561286f-58e3-49a6-88cd-b0ce4df29a09" />
 </Solution>

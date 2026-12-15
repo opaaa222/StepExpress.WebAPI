@@ -1,15 +1,7 @@
-﻿using StepExpress.Domain.Models.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace StepExpress.Domain.InterFaces
+namespace StepExpress.Domain.Interfaces
 {
-    public  interface IUnitOfWork
-    {
-        Task SaveChangesAsync();
-
-
-
-    }
+	public interface IUnitOfWork
+	{
+		Task SaveChangesAsync();
+	}
 }

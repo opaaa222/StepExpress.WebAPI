@@ -1,21 +1,13 @@
-﻿using StepExpress.Domain.Models.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using StepExpress.Domain.Models.Entities;
 
-namespace StepExpress.Domain.InterFaces
+namespace StepExpress.Domain.Interfaces
 {
-    
-    
-        public interface IDriverRepository
-        {
-            Task<List<Driver>> GetAllDriversAsync();
-            Task<Driver> GetDriverByIdAsync(int id);
-            Task CreateDriverAsync(Driver driver);
-            void UpdateDriver(Driver driver);
-            void DeleteDriver(Driver driver);
-
-        }
-
-    
+	public interface IDriverRepository
+	{
+		Task<ICollection<Driver>> GetAllDriversAsync();
+		Task<Driver?> GetDriverByIdAsync(int id);
+		Task CreateDriverAsync(Driver driver);
+		void UpdateDriver(Driver driver);
+		void DeleteDriver(Driver driver);
+	}
 }
