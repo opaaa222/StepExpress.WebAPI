@@ -6,7 +6,6 @@ namespace StepExpress.Infrastructure.Data
 {
 	public static class DbSeeder
 	{
-		// Creates the first Admin, but only when there are no users at all
 		public static void SeedAdmin(
 			StepExpressDbContext context,
 			IPasswordHasher passwordHasher,

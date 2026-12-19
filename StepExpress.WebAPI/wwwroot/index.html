@@ -1,632 +1,338 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="ka">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StepExpress</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Palette: asphalt #1d2530, sign green #0b6b45, marking white #fff, concrete #eef0f2, hazard amber #d98f00 */
-        :root {
-            --ink: #1d2530;
-            --green: #0b6b45;
-            --bg: #eef0f2;
-            --line: #d5dae0;
-            --mut: #5d6877;
-            --amber: #d98f00;
-            --bad: #b3261e
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
         body {
-            margin: 0;
-            font: 15px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;
-            background: var(--bg);
-            color: var(--ink)
+            font-family: 'Inter',system-ui,sans-serif
         }
 
-        button, input, select {
-            font: inherit
+        .on {
+            background: #2563eb;
+            color: #fff
         }
 
-        .hide {
-            display: none !important
-        }
-
-        :focus-visible {
-            outline: 3px solid var(--amber);
-            outline-offset: 2px
-        }
-
-        /* sign-in */
-        .auth {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 1.1fr 1fr
-        }
-
-        .hero {
-            background: var(--green);
-            color: #fff;
-            padding: 56px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-right: 6px dashed #fff
-        }
-
-        .logo {
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: .3px
-        }
-
-        .hero h1 {
-            font-size: 46px;
-            line-height: 1.05;
-            margin: 0 0 14px;
-            font-weight: 700
-        }
-
-        .hero p {
-            margin: 0;
-            max-width: 340px;
-            color: #cfe8dc
-        }
-
-        .panel {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 32px;
-            background: #fff
-        }
-
-        .box {
-            width: 100%;
-            max-width: 370px
-        }
-
-        .seg {
-            display: flex;
-            gap: 20px;
-            border-bottom: 1px solid var(--line);
-            margin-bottom: 24px
-        }
-
-            .seg button {
-                background: none;
-                border: 0;
-                border-bottom: 3px solid transparent;
-                padding: 8px 0;
-                margin-bottom: -1px;
-                cursor: pointer;
-                color: var(--mut);
-                font-weight: 600
-            }
-
-            .seg .on {
-                color: var(--ink);
-                border-color: var(--green)
-            }
-
-        .row2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px
-        }
-
-        .note {
-            font-size: 13px;
-            color: var(--mut);
-            margin: 12px 0 0
-        }
-
-        /* app shell */
-        header {
-            background: var(--green);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 28px;
-            padding: 0 28px;
-            height: 64px;
-            border-bottom: 6px double #fff;
-            position: sticky;
-            top: 0;
-            z-index: 5
-        }
-
-            header .logo {
-                font-size: 20px
-            }
-
-        nav {
-            display: flex;
-            gap: 6px;
-            flex: 1;
-            align-items: flex-end;
-            height: 100%
-        }
-
-            nav button {
-                background: none;
-                border: 0;
-                color: #cfe8dc;
-                padding: 0 18px;
-                height: 40px;
-                cursor: pointer;
-                border-radius: 4px 4px 0 0;
-                font-weight: 600
-            }
-
-                nav button.on {
-                    background: #fff;
-                    color: var(--green)
-                }
-
-        .who {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px
-        }
-
-        .role {
-            border: 1px solid #fff;
-            padding: 1px 9px;
-            border-radius: 3px;
-            font-size: 13px
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 28px 20px
-        }
-
-        .bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px
-        }
-
-            .bar h2 {
-                margin: 0;
-                font-size: 28px;
-                font-weight: 700
-            }
-
-        .sheet {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            overflow-x: auto
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse
-        }
-
-        th {
-            text-align: left;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--mut);
-            padding: 12px 16px;
-            border-bottom: 2px solid var(--ink);
-            white-space: nowrap
-        }
-
-        td {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--line);
-            white-space: nowrap
-        }
-
-        tbody tr:last-child td {
-            border-bottom: 0
-        }
-
-        tbody tr:hover {
-            background: #f6f8f7
-        }
-
-        .empty {
-            text-align: center;
-            color: var(--mut);
-            padding: 40px
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-weight: 600
-        }
-
-            .pill:before {
-                content: "";
-                width: 9px;
-                height: 9px;
-                border-radius: 50%;
-                background: var(--green)
-            }
-
-            .pill.off:before {
-                background: #fff;
-                border: 2px solid var(--amber)
-            }
-
-        .act {
-            text-align: right
-        }
-
-        /* controls */
-        .btn {
-            background: var(--green);
-            color: #fff;
-            border: 0;
-            border-radius: 4px;
-            padding: 11px 18px;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%
-        }
-
-            .btn.sm {
-                width: auto;
-                padding: 9px 18px
-            }
-
-            .btn:hover {
-                background: #09593a
-            }
-
-        .ghost {
-            background: none;
-            border: 1px solid rgba(255,255,255,.7);
-            color: #fff;
-            border-radius: 4px;
-            padding: 6px 12px;
-            cursor: pointer
-        }
-
-        dialog .ghost {
-            border-color: var(--line);
-            color: var(--ink);
-            padding: 9px 16px
-        }
-
-        .lnk {
-            background: none;
-            border: 0;
-            color: var(--green);
-            cursor: pointer;
-            padding: 2px 8px;
-            font-weight: 600
-        }
-
-            .lnk.del {
-                color: var(--bad)
-            }
-
-        label {
-            display: block;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 14px
-        }
-
-            label input:not([type=checkbox]), select {
-                display: block;
-                width: 100%;
-                margin-top: 6px;
-                padding: 10px 12px;
-                border: 1px solid #aeb7c2;
-                border-radius: 4px;
-                background: #fff;
-                font-weight: 400
-            }
-
-        .chk {
-            display: flex;
-            gap: 8px;
-            align-items: center
-        }
-
-        dialog {
-            border: 0;
-            border-radius: 8px;
-            padding: 24px;
-            width: min(440px,92vw);
-            box-shadow: 0 12px 40px rgba(29,37,48,.35)
-        }
-
-            dialog::backdrop {
-                background: rgba(29,37,48,.55)
-            }
-
-            dialog h3 {
-                margin: 0 0 18px;
-                font-size: 20px
-            }
-
-        .acts {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 6px
-        }
-
-        #toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translate(-50%,16px);
-            background: var(--ink);
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 4px;
-            opacity: 0;
-            pointer-events: none;
-            transition: .2s;
-            z-index: 20;
-            max-width: 90vw
-        }
-
-            #toast.show {
-                opacity: 1;
-                transform: translate(-50%,0)
-            }
-
-            #toast.bad {
-                background: var(--bad)
-            }
-
-        @media(max-width:800px) {
-            .auth {
-                grid-template-columns: 1fr
-            }
-
-            .hero {
-                padding: 28px;
-                gap: 36px;
-                border-right: 0;
-                border-bottom: 6px dashed #fff
-            }
-
-                .hero h1 {
-                    font-size: 32px
-                }
-
-            header {
-                padding: 0 12px;
-                gap: 10px
-            }
-
-            #who {
-                display: none
-            }
-
-            nav button {
-                padding: 0 11px
-            }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-            #toast {
-                transition: none
-            }
+        .bd {
+            background: rgba(15,23,42,.55);
+            backdrop-filter: blur(2px)
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <div id="auth" class="auth hide">
-        <section class="hero">
-            <div class="logo">StepExpress</div>
-            <div><h1>Every route,<br>accounted for.</h1><p>Drivers, trucks and routes in one place.</p></div>
-        </section>
-        <section class="panel">
-            <div class="box">
-                <div class="seg"><button id="tLogin" class="on">Sign in</button><button id="tReg">Create account</button></div>
-                <form id="fLogin">
-                    <label>Email<input name="email" type="email" required autocomplete="username"></label>
-                    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
-                    <button class="btn" type="submit">Sign in</button>
-                </form>
-                <form id="fReg" class="hide">
-                    <div class="row2">
-                        <label>First name<input name="firstName" required></label>
-                        <label>Last name<input name="lastName" required></label>
-                    </div>
-                    <label>Email<input name="email" type="email" required></label>
-                    <label>Password (at least 8 characters)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
-                    <button class="btn" type="submit">Create account</button>
-                    <p class="note">New accounts are drivers and can view data but not change it.</p>
-                </form>
+    <header id="hdr" class="hidden bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a data-l href="/" class="flex items-center gap-3 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                <span class="text-lg font-bold text-slate-900 hidden sm:inline">StepExpress</span>
+            </a>
+            <nav id="nav" class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto"></nav>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="logB" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium" title="API ჟურნალი">
+                    <i data-lucide="terminal" class="w-4 h-4 text-blue-600"></i><span id="logN" class="px-1.5 py-0.5 text-[10px] rounded-full bg-blue-100 text-blue-700 font-semibold">0</span>
+                </button>
+                <span id="who" class="hidden lg:inline text-xs text-slate-500"></span>
+                <button id="out" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">გასვლა</button>
             </div>
-        </section>
+        </div>
+    </header>
+
+    <section id="auth" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                <span class="text-lg font-bold text-slate-900">StepExpress</span>
+            </div>
+            <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+                <button id="tL" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white shadow-sm text-slate-900">შესვლა</button>
+                <button id="tR" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-slate-600">რეგისტრაცია</button>
+            </div>
+            <form id="fL" class="space-y-3"></form>
+            <form id="fR" class="hidden space-y-3"></form>
+        </div>
+    </section>
+
+    <main id="view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6"></main>
+
+    <div id="modal" class="hidden fixed inset-0 z-50 bd flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="mt" class="text-base font-bold text-slate-900"></h3>
+                <button id="mx" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="mb" class="p-5 overflow-y-auto space-y-4"></div>
+        </div>
     </div>
 
-    <div id="app" class="hide">
-        <header>
-            <div class="logo">StepExpress</div>
-            <nav id="nav"></nav>
-            <div class="who"><span id="who"></span><button class="ghost" id="out">Sign out</button></div>
-        </header>
-        <main>
-            <div class="bar"><h2 id="title"></h2><button class="btn sm" id="add">Add new</button></div>
-            <div class="sheet"><table id="tbl"></table></div>
-        </main>
+    <div id="drawer" class="hidden fixed inset-0 z-40 bd flex justify-end">
+        <div class="bg-slate-900 text-slate-100 w-full max-w-xl h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold">API მოთხოვნების ჟურნალი</h3>
+                <div class="flex gap-2">
+                    <button id="logC" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">გასუფთავება</button>
+                    <button id="logX" class="p-1 rounded text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+            <div id="loglist" class="flex-1 overflow-y-auto p-4 space-y-3 font-mono text-xs"></div>
+        </div>
     </div>
-
-    <dialog id="dlg">
-        <form id="fm">
-            <h3 id="dt"></h3>
-            <div id="fields"></div>
-            <div class="acts"><button type="button" class="ghost" id="cancel">Cancel</button><button class="btn sm" type="submit">Save</button></div>
-        </form>
-    </dialog>
-    <div id="toast" role="status"></div>
+    <div id="toast" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token = localStorage.getItem('token'), role = localStorage.getItem('role'), mail = localStorage.getItem('email');
-let cur = 'drivers', rows = [], editing = null;
+const INP = 'w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500';
+const BTN = 'inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm';
+const BOX = 'bg-white rounded-2xl border border-slate-200 shadow-sm';
+let S = { token: localStorage.getItem('token'), role: localStorage.getItem('role'), email: localStorage.getItem('email') };
+let logs = [], D = {}, F = {}, chart = null;
+
+const L = (l, inner) => `<label class="block text-xs font-medium text-slate-700">${l}${inner}</label>`;
+const pill = (ok, a, b) => `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${ok ? a : b}</span>`;
+const nf = () => `<div class="${BOX} p-10 text-center text-slate-500">გვერდი ვერ მოიძებნა. <a data-l href="/" class="text-blue-600 hover:underline">მთავარზე დაბრუნება</a></div>`;
+const loading = '<p class="py-10 text-center text-slate-400">იტვირთება...</p>';
 
 function toast(m, bad) {
-          const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad show' : 'show';
-          clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3500);
+          const e = document.createElement('div');
+          e.className = (bad ? 'bg-rose-600' : 'bg-emerald-600') + ' text-white pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium';
+          e.textContent = m; $('#toast').appendChild(e); setTimeout(() => e.remove(), 3500);
 }
 
-// One helper for every API call: adds the JWT and turns error responses into readable messages
+// One helper for every API call: adds the JWT, writes the request log, turns errors into messages
 async function api(path, method = 'GET', body) {
           const res = await fetch('/api/' + path, {
             method,
-            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+            headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) },
             body: body ? JSON.stringify(body) : undefined
           });
-          if (res.status === 401 && token) { signOut(); throw new Error('Your session expired. Sign in again.'); }
-          if (res.status === 403) throw new Error('Your role does not allow this action.');
+          logs.unshift({ m: method, p: '/api/' + path, s: res.status, t: new Date().toLocaleTimeString(), b: body && { ...body, password: body.password ? '***' : undefined } });
+          logs.length = Math.min(logs.length, 40); drawLog();
+          if (res.status === 401 && S.token) { signOut(); throw new Error('სესია ამოიწურა, შედით თავიდან'); }
+          if (res.status === 403) throw new Error('ამ მოქმედების უფლება არ გაქვთ');
           const text = await res.text();
           if (!res.ok) {
             let m = text;
             try { const j = JSON.parse(text); m = Object.values(j.errors || {}).flat()[0] || j.title || text; } catch {}
-            throw new Error(m || 'Request failed (' + res.status + ')');
+            throw new Error(m || 'შეცდომა ' + res.status);
           }
           return text ? JSON.parse(text) : null;
 }
 
-const MIN = { distance: 0.01, grossWaight: 0.01, year: 1900 };
-const yn = (a, b) => v => `<span class="pill ${v ? '' : 'off'}">${v ? a : b}</span>`;
-const V = {
-          drivers: { t: 'Drivers', l: 'Driver/GetAllDrivers', c: 'Driver/CreateDriver',
-            u: i => 'Driver/UpdateDriverFromRouteparams/' + i, d: i => 'Driver/DeleteDriver/' + i,
-            cols: [['firstName','First name'],['lastName','Last name'],['email','Email'],['isActive','Status',yn('Active','Inactive')]],
-            f: [['firstName','First name'],['lastName','Last name'],['email','Email','email'],['isActive','Active','check',true]] },
-          trucks: { t: 'Trucks', l: 'Truck/GetAllTrucks', c: 'Truck/CreateTruck',
-            u: i => 'Truck/UpdateTruck/' + i, d: i => 'Truck/DeleteTruck/' + i,
-            cols: [['make','Make'],['model','Model'],['year','Year'],['serialNumber','Serial number'],['grossWaight','Gross weight'],['isAvailable','Status',yn('Available','Busy')]],
-            f: [['make','Make'],['model','Model'],['year','Year','number'],['serialNumber','Serial number'],['grossWaight','Gross weight','number'],['isAvailable','Available','check',true]] },
-          routes: { t: 'Routes', l: 'Route/GetAllRoutes', c: 'Route/CreateRoute',
-            u: i => 'Route/UpdateRoute/' + i, d: i => 'Route/DeleteRoute/' + i,
-            cols: [['origin','From'],['destination','To'],['distance','Distance'],['driverName','Driver'],['truckName','Truck'],['completed','Status',yn('Completed','In progress')]],
-            f: [['origin','Origin'],['destination','Destination'],['distance','Distance','number'],['driverId','Driver','drivers'],['truckId','Truck','trucks']],
-            e: [['origin','Origin'],['destination','Destination'],['distance','Distance','number'],['completed','Completed','check']] },
-          users: { t: 'Users', admin: 1, l: 'User/GetAllUsers', c: 'User/CreateUser',
-            cols: [['email','Email'],['role','Role'],['isActive','Status',yn('Active','Inactive')],['driverId','Driver ID']],
-            f: [['email','Email','email'],['password','Password','password'],['role','Role','roles'],['driverId','Driver profile (for the Driver role)','drivers+']] }
+// Config for every entity: API names, search fields, filters and form fields
+const E = {
+          routes: { t: 'მარშრუტები', o: 'მარშრუტი', a: 'Route', l: 'GetAllRoutes', c: 'CreateRoute', u: i => 'UpdateRoute/' + i, d: i => 'DeleteRoute/' + i,
+            q: ['origin', 'destination', 'driverName', 'truckName'],
+            fl: [['all', 'ყველა სტატუსი'], ['active', 'მიმდინარე'], ['done', 'დასრულებული']], fn: { active: r => !r.completed, done: r => r.completed },
+            f: [['origin', 'საწყისი'], ['destination', 'დანიშნულება'], ['distance', 'დისტანცია (კმ)', 'number'], ['driverId', 'მძღოლი', 'drivers'], ['truckId', 'სატვირთო', 'trucks']],
+            e: [['origin', 'საწყისი'], ['destination', 'დანიშნულება'], ['distance', 'დისტანცია (კმ)', 'number'], ['completed', 'დასრულებულია', 'check']] },
+          drivers: { t: 'მძღოლები', o: 'მძღოლი', a: 'Driver', l: 'GetAllDrivers', c: 'CreateDriver', u: i => 'UpdateDriverFromRouteparams/' + i, d: i => 'DeleteDriver/' + i,
+            q: ['firstName', 'lastName', 'email'],
+            fl: [['all', 'ყველა მძღოლი'], ['active', 'აქტიური'], ['off', 'არააქტიური']], fn: { active: r => r.isActive, off: r => !r.isActive },
+            f: [['firstName', 'სახელი'], ['lastName', 'გვარი'], ['email', 'ელფოსტა', 'email'], ['isActive', 'აქტიური', 'check', true]] },
+          trucks: { t: 'სატვირთოები', o: 'სატვირთო', a: 'Truck', l: 'GetAllTrucks', c: 'CreateTruck', u: i => 'UpdateTruck/' + i, d: i => 'DeleteTruck/' + i,
+            q: ['make', 'model', 'serialNumber'],
+            fl: [['all', 'ყველა სატვირთო'], ['free', 'თავისუფალი'], ['busy', 'დაკავებული']], fn: { free: r => r.isAvailable, busy: r => !r.isAvailable },
+            f: [['make', 'მარკა'], ['model', 'მოდელი'], ['year', 'წელი', 'number'], ['serialNumber', 'სერიული ნომერი'], ['grossWaight', 'სრული მასა (კგ)', 'number'], ['isAvailable', 'თავისუფალია', 'check', true]] },
+          users: { t: 'მომხმარებლები', o: 'მომხმარებელი', a: 'User', l: 'GetAllUsers', c: 'CreateUser', admin: 1, q: ['email'], fl: [], fn: {},
+            f: [['email', 'ელფოსტა', 'email'], ['password', 'პაროლი', 'password'], ['role', 'როლი', 'roles'], ['driverId', 'მძღოლის პროფილი', 'drivers+']] }
 };
+const MIN = { distance: 0.01, grossWaight: 0.01, year: 1900 };
+const get = async k => D[k] = await api(E[k].a + '/' + E[k].l);
 
-// Options for dropdown fields
+// Dropdown options for select fields
 const O = {
           drivers: async () => (await api('Driver/GetAllDrivers')).filter(d => d.isActive).map(d => [d.id, d.firstName + ' ' + d.lastName]),
-          'drivers+': async () => [['', 'None'], ...(await api('Driver/GetAllDrivers')).map(d => [d.id, d.firstName + ' ' + d.lastName])],
+          'drivers+': async () => [['', 'არცერთი'], ...(await api('Driver/GetAllDrivers')).map(d => [d.id, d.firstName + ' ' + d.lastName])],
           trucks: async () => (await api('Truck/GetAllTrucks')).filter(t => t.isAvailable).map(t => [t.id, t.make + ' ' + t.model + ' (' + t.serialNumber + ')']),
           roles: async () => [['Driver', 'Driver'], ['Admin', 'Admin']]
 };
 
-async function load() {
-          const v = V[cur], admin = role === 'Admin';
-          $('#title').textContent = role !== 'Admin' && cur === 'routes' ? 'My routes' : v.t;
-          $('#add').classList.toggle('hide', !admin);
-          $('#tbl').innerHTML = '<tbody><tr><td class="empty">Loading…</td></tr></tbody>';
-          try { rows = await api(v.l); } catch (e) { rows = []; toast(e.message, 1); }
-          const act = (admin && v.u) || cur === 'routes';
-          const head = v.cols.map(c => `<th>${c[1]}</th>`).join('') + (act ? '<th></th>' : '');
-          const body = rows.map(r => '<tr>' + v.cols.map(c => `<td>${c[2] ? c[2](r[c[0]]) : esc(r[c[0]] ?? '–')}</td>`).join('') +
-            (act ? `<td class="act">${cur === 'routes' && !r.completed ? `<button class="lnk" data-a="done" data-id="${r.id}">Mark completed</button>` : ''}${admin && v.u ? `<button class="lnk" data-a="edit" data-id="${r.id}">Edit</button><button class="lnk del" data-a="del" data-id="${r.id}">Delete</button>` : ''}</td>` : '') + '</tr>').join('');
-          $('#tbl').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td class="empty" colspan="9">' + (admin ? 'Nothing here yet. Use “Add new” to create the first one.' : 'Nothing here yet.') + '</td></tr>'}</tbody>`;
-}
-
-async function run(fn, msg) { try { await fn(); toast(msg); load(); } catch (e) { toast(e.message, 1); } }
-
-$('#tbl').onclick = e => {
-          const b = e.target.closest('button'); if (!b) return;
-          const r = rows.find(x => x.id == b.dataset.id), v = V[cur];
-          if (b.dataset.a === 'edit') form(r);
-          if (b.dataset.a === 'del' && confirm(cur === 'drivers' ? 'Permanently delete this driver and their account? This cannot be undone.' : 'Delete this item?')) run(() => api(v.d(r.id), 'DELETE'), 'Deleted');
-          if (b.dataset.a === 'done') run(() => api('Route/CompleteRoute/' + r.id, 'PUT'), 'Route marked as completed');
+// Row action buttons: complete (own/any route), edit and delete (admin only)
+const ib = (a, k, id, ic, c, t) => `<button data-a="${a}" data-k="${k}" data-id="${id}" title="${t}" class="p-1.5 rounded-lg ${c}"><i data-lucide="${ic}" class="w-4 h-4 pointer-events-none"></i></button>`;
+const acts = (k, r) => (k === 'routes' && !r.completed ? ib('done', k, r.id, 'check', 'text-emerald-600 hover:bg-emerald-50', 'დასრულება') : '') +
+          (S.role === 'Admin' && E[k].u ? ib('edit', k, r.id, 'pencil', 'text-slate-500 hover:text-blue-600 hover:bg-blue-50', 'რედაქტირება') + ib('del', k, r.id, 'trash-2', 'text-slate-500 hover:text-rose-600 hover:bg-rose-50', 'წაშლა') : '');
+const th = a => a.map(x => `<th class="py-3 px-4">${x}</th>`).join('');
+const H = { routes: th(['ID', 'მარშრუტი', 'დისტანცია', 'მძღოლი', 'სატვირთო', 'სტატუსი', '']), users: th(['ID', 'ელფოსტა', 'როლი', 'მძღოლის ID']) };
+const td = 'py-3 px-4 text-slate-600';
+const card = (k, r, title, sub, badge, extra) => `<div class="${BOX} p-5 flex flex-col justify-between gap-4"><div class="space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><a data-l href="/${k}/${r.id}" class="text-sm font-bold text-slate-900 hover:text-blue-600">${title}</a><p class="text-xs text-slate-500 truncate">${sub}</p></div>${badge}</div>${extra}</div><div class="flex items-center justify-between pt-3 border-t border-slate-100"><span class="font-mono text-xs text-slate-400">ID: ${r.id}</span><div>${acts(k, r)}</div></div></div>`;
+const R = {
+          routes: r => `<tr class="hover:bg-slate-50/70"><td class="${td} font-mono text-xs">#${r.id}</td><td class="py-3 px-4"><a data-l href="/routes/${r.id}" class="font-medium text-slate-900 hover:text-blue-600">${esc(r.origin)} → ${esc(r.destination)}</a></td><td class="${td}">${r.distance} კმ</td><td class="${td}">${esc(r.driverName)}</td><td class="${td}">${esc(r.truckName)}</td><td class="py-3 px-4">${pill(r.completed, 'დასრულებული', 'მიმდინარე')}</td><td class="py-3 px-4 text-right whitespace-nowrap">${acts('routes', r)}</td></tr>`,
+          users: u => `<tr class="hover:bg-slate-50/70"><td class="${td} font-mono text-xs">#${u.id}</td><td class="py-3 px-4 font-medium text-slate-900">${esc(u.email)}</td><td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${u.role === 'Admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">${esc(u.role)}</span></td><td class="${td}">${u.driverId ?? '—'}</td></tr>`,
+          drivers: d => card('drivers', d, esc(d.firstName) + ' ' + esc(d.lastName), esc(d.email), pill(d.isActive, 'აქტიური', 'არააქტიური'), ''),
+          trucks: t => card('trucks', t, esc(t.make) + ' ' + esc(t.model), 'გამოშვების წელი: ' + t.year, pill(t.isAvailable, 'თავისუფალი', 'დაკავებული'),
+            `<div class="space-y-1 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl"><div class="flex justify-between"><span>სერიული №</span><span class="font-mono font-medium text-slate-800">${esc(t.serialNumber)}</span></div><div class="flex justify-between"><span>სრული მასა</span><span class="font-medium text-slate-800">${Number(t.grossWaight).toLocaleString()} კგ</span></div></div>`)
 };
 
-async function form(row) {
-          editing = row || null;
-          const v = V[cur], fs = row ? (v.e || v.f) : v.f;
-          $('#dt').textContent = (row ? 'Edit ' : 'New ') + v.t.slice(0, -1).toLowerCase();
-          let html = '';
-          for (const [n, l, t, d] of fs) {
-            const val = row ? row[n] : d;
-            if (t === 'check') html += `<label class="chk"><input type="checkbox" name="${n}" ${val ? 'checked' : ''}> ${l}</label>`;
-            else if (O[t]) {
-              let o = []; try { o = await O[t](); } catch (e) { toast(e.message, 1); }
-              html += `<label>${l}<select name="${n}" data-t="${t}">${o.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select></label>`;
-            } else html += `<label>${l}<input name="${n}" type="${t || 'text'}" ${t === 'number' ? `step="${n === 'year' ? 1 : 'any'}" ${MIN[n] != null ? 'min="' + MIN[n] + '"' : ''} ${n === 'year' ? 'max="2100"' : ''}` : ''} value="${esc(val ?? '')}" required></label>`;
-          }
-          $('#fields').innerHTML = html;
-          $('#dlg').showModal();
+// ---------- routing: every page has its own address (/routes, /routes/5 ...) ----------
+const go = p => { history.pushState(null, '', p); render(); scrollTo(0, 0); };
+window.onpopstate = render;
+
+async function render() {
+          const guest = !S.token;
+          $('#auth').classList.toggle('hidden', !guest); $('#view').classList.toggle('hidden', guest); $('#hdr').classList.toggle('hidden', guest);
+          if (guest) return;
+          const [, k = '', id] = location.pathname.split('/');
+          const items = [['', 'მიმოხილვა'], ...Object.keys(E).filter(x => !E[x].admin || S.role === 'Admin').map(x => [x, E[x].t])];
+          $('#nav').innerHTML = items.map(([x, t]) => `<a data-l href="/${x}" class="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap ${x === k ? 'on' : 'text-slate-600 hover:text-slate-900'}">${t}</a>`).join('');
+          $('#who').textContent = S.email + ' (' + S.role + ')';
+          try {
+            if (!k) await dash();
+            else if (E[k] && (!E[k].admin || S.role === 'Admin')) id && k !== 'users' ? await detail(k, +id) : await list(k);
+            else $('#view').innerHTML = nf();
+          } catch (e) { toast(e.message, 1); }
+          lucide.createIcons();
 }
+
+async function dash() {
+          $('#view').innerHTML = loading;
+          const [r, d, t] = await Promise.all([get('routes'), get('drivers'), get('trucks')]);
+          const kpi = [
+            ['map-pin', 'text-blue-600 bg-blue-50', S.role === 'Admin' ? 'მარშრუტები' : 'ჩემი მარშრუტები', r.length, r.filter(x => x.completed).length + ' დასრულებული'],
+            ['users', 'text-emerald-600 bg-emerald-50', 'აქტიური მძღოლები', d.filter(x => x.isActive).length + ' / ' + d.length, 'მძღოლები'],
+            ['truck', 'text-amber-600 bg-amber-50', 'თავისუფალი სატვირთო', t.filter(x => x.isAvailable).length + ' / ' + t.length, 'ავტოპარკი'],
+            ['gauge', 'text-indigo-600 bg-indigo-50', 'ჯამური დისტანცია', r.reduce((s, x) => s + x.distance, 0).toFixed(1) + ' კმ', 'ყველა რეისი']];
+          const last = [...r].sort((a, b) => b.id - a.id).slice(0, 6);
+          $('#view').innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div><h2 class="text-xl font-bold text-slate-900">ოპერაციული მიმოხილვა</h2><p class="text-sm text-slate-500">მონაცემები პირდაპირ API-დან</p></div>
+              <button id="exp" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"><i data-lucide="download" class="w-4 h-4"></i> JSON ექსპორტი</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${kpi.map(k => `<div class="${BOX} p-4 flex items-center gap-4"><div class="w-11 h-11 rounded-xl ${k[1]} flex items-center justify-center shrink-0"><i data-lucide="${k[0]}" class="w-5 h-5"></i></div><div><p class="text-xs font-medium text-slate-500">${k[2]}</p><p class="text-xl font-bold text-slate-900 mt-0.5">${k[3]}</p><p class="text-[11px] text-slate-400">${k[4]}</p></div></div>`).join('')}</div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 ${BOX} p-5"><h3 class="text-sm font-semibold text-slate-900 mb-4">მარშრუტების დისტანცია (კმ)</h3><div class="relative h-72"><canvas id="ch"></canvas></div></div>
+              <div class="${BOX} p-5"><h3 class="text-sm font-semibold text-slate-900 mb-4">ბოლო მარშრუტები</h3><div class="space-y-2.5">${last.map(x => `<a data-l href="/routes/${x.id}" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 hover:border-blue-200"><div class="min-w-0"><p class="text-xs font-semibold text-slate-800 truncate">${esc(x.origin)} → ${esc(x.destination)}</p><p class="text-[11px] text-slate-500 truncate">${esc(x.driverName)}</p></div>${pill(x.completed, 'დასრულებული', 'მიმდინარე')}</a>`).join('') || '<p class="text-sm text-slate-400">მარშრუტები ჯერ არ არის</p>'}</div></div>
+            </div>`;
+          if (chart) chart.destroy();
+          if (window.Chart) chart = new Chart($('#ch'), { type: 'bar', data: { labels: r.map(x => x.origin + ' → ' + x.destination), datasets: [{ data: r.map(x => x.distance), backgroundColor: r.map(x => x.completed ? '#10b981' : '#2563eb'), borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } } });
+          $('#exp').onclick = () => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ drivers: d, trucks: t, routes: r }, null, 2)], { type: 'application/json' }));
+            a.download = 'stepexpress-data.json'; a.click(); toast('მონაცემები ექსპორტირებულია');
+          };
+}
+
+async function list(k) {
+          const e = E[k], admin = S.role === 'Admin', f = F[k] || (F[k] = { q: '', s: 'all' });
+          $('#view').innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-xl font-bold text-slate-900">${k === 'routes' && !admin ? 'ჩემი მარშრუტები' : e.t}</h2>
+              ${admin ? `<button id="add" class="${BTN}"><i data-lucide="plus" class="w-4 h-4"></i> დამატება</button>` : ''}
+            </div>
+            ${e.q.length ? `<div class="${BOX} p-4 flex flex-col sm:flex-row gap-3 justify-between"><input id="q" value="${esc(f.q)}" placeholder="ძიება..." class="${INP} sm:max-w-md">${e.fl.length ? `<select id="s" class="${INP} sm:w-52">${e.fl.map(o => `<option value="${o[0]}" ${f.s === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>` : ''}</div>` : ''}
+            <div id="body">${loading}</div>`;
+          $('#q')?.addEventListener('input', x => { f.q = x.target.value; fill(k); });
+          $('#s')?.addEventListener('change', x => { f.s = x.target.value; fill(k); });
+          $('#add')?.addEventListener('click', () => form(k));
+          await get(k); fill(k); lucide.createIcons();
+}
+
+function fill(k) {
+          const e = E[k], f = F[k], q = f.q.toLowerCase(), body = $('#body');
+          if (!body) return;
+          const rows = D[k].filter(r => (!q || e.q.some(p => String(r[p] ?? '').toLowerCase().includes(q))) && (f.s === 'all' || e.fn[f.s](r)));
+          body.innerHTML = !rows.length ? '<p class="py-10 text-center text-slate-400">ვერაფერი მოიძებნა</p>'
+            : (R[k] && H[k]) ? `<div class="${BOX} overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">${H[k]}</tr></thead><tbody class="divide-y divide-slate-100 text-sm">${rows.map(R[k]).join('')}</tbody></table></div></div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${rows.map(R[k]).join('')}</div>`;
+          lucide.createIcons();
+}
+
+async function detail(k, id) {
+          const e = E[k];
+          $('#view').innerHTML = loading;
+          const r = (await get(k)).find(x => x.id === id);
+          if (!r) { $('#view').innerHTML = nf(); return; }
+          const lk = (h, t) => `<a data-l href="${h}" class="text-blue-600 hover:underline">${esc(t)}</a>`;
+          const T = {
+            routes: [r.origin + ' → ' + r.destination, pill(r.completed, 'დასრულებული', 'მიმდინარე'), [['დისტანცია', r.distance + ' კმ'], ['მძღოლი', r.driverId ? lk('/drivers/' + r.driverId, r.driverName) : esc(r.driverName)], ['სატვირთო', lk('/trucks/' + r.truckId, r.truckName)]]],
+            drivers: [r.firstName + ' ' + r.lastName, pill(r.isActive, 'აქტიური', 'არააქტიური'), [['ელფოსტა', esc(r.email)]]],
+            trucks: [r.make + ' ' + r.model, pill(r.isAvailable, 'თავისუფალი', 'დაკავებული'), [['გამოშვების წელი', r.year], ['სერიული ნომერი', esc(r.serialNumber)], ['სრული მასა', Number(r.grossWaight).toLocaleString() + ' კგ']]]
+          }[k];
+          $('#view').innerHTML = `
+            <a data-l href="/${k}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600"><i data-lucide="arrow-left" class="w-4 h-4"></i> ${e.t}</a>
+            <div class="${BOX} p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-mono text-slate-400">${e.o} #${r.id}</p><h2 class="text-xl font-bold text-slate-900">${esc(T[0])}</h2></div>${T[1]}</div>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">${T[2].map(([a, b]) => `<div class="bg-slate-50 rounded-xl p-3"><dt class="text-xs text-slate-500">${a}</dt><dd class="text-sm font-medium text-slate-900 mt-0.5">${b}</dd></div>`).join('')}</dl>
+              <div class="flex gap-1 pt-3 border-t border-slate-100">${acts(k, r) || '<span class="text-xs text-slate-400">მხოლოდ ნახვა</span>'}</div>
+            </div>`;
+}
+
+// ---------- modal, forms and actions ----------
+const openM = (t, h) => { $('#mt').textContent = t; $('#mb').innerHTML = h; $('#modal').classList.remove('hidden'); lucide.createIcons(); };
+const closeM = () => $('#modal').classList.add('hidden');
+$('#mx').onclick = closeM;
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeM(); };
 
 const val = el => el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value)
           : el.tagName === 'SELECT' && el.dataset.t !== 'roles' ? (el.value === '' ? null : Number(el.value)) : el.value;
 
-$('#fm').onsubmit = async e => {
-          e.preventDefault();
-          const body = {};
-          for (const el of e.target.elements) if (el.name) body[el.name] = val(el);
-          try {
-            if (editing) await api(V[cur].u(editing.id), 'PUT', body); else await api(V[cur].c, 'POST', body);
-            $('#dlg').close(); toast('Saved'); load();
-          } catch (err) { toast(err.message, 1); }
-};
-$('#cancel').onclick = () => $('#dlg').close();
-$('#add').onclick = () => form();
-
-function show() {
-          const on = !!token;
-          $('#auth').classList.toggle('hide', on);
-          $('#app').classList.toggle('hide', !on);
-          if (!on) return;
-          $('#who').innerHTML = `${esc(mail)} <span class="role">${esc(role)}</span>`;
-          const keys = Object.keys(V).filter(k => !V[k].admin || role === 'Admin');
-          if (!keys.includes(cur)) cur = keys[0];
-          $('#nav').innerHTML = keys.map(k => `<button data-k="${k}" class="${k === cur ? 'on' : ''}">${V[k].t}</button>`).join('');
-          load();
-}
-$('#nav').onclick = e => { const k = e.target.dataset.k; if (k) { cur = k; show(); } };
-
-function signIn(d) {
-          token = d.token; role = d.role; mail = d.email;
-          localStorage.setItem('token', token); localStorage.setItem('role', role); localStorage.setItem('email', mail);
-          show();
-}
-function signOut() {
-          token = role = mail = null;
-          ['token', 'role', 'email'].forEach(k => localStorage.removeItem(k));
-          show();
-}
-$('#out').onclick = signOut;
-
-const mode = m => {
-          $('#fLogin').classList.toggle('hide', m !== 'l'); $('#fReg').classList.toggle('hide', m !== 'r');
-          $('#tLogin').classList.toggle('on', m === 'l'); $('#tReg').classList.toggle('on', m === 'r');
-};
-$('#tLogin').onclick = () => mode('l');
-$('#tReg').onclick = () => mode('r');
-for (const [f, p] of [['#fLogin', 'Auth/Login'], ['#fReg', 'Auth/Register']])
-          $(f).onsubmit = async e => {
-            e.preventDefault();
-            try { signIn(await api(p, 'POST', Object.fromEntries(new FormData(e.target)))); } catch (err) { toast(err.message, 1); }
+async function form(k, row) {
+          const e = E[k], fs = row ? (e.e || e.f) : e.f;
+          let h = '';
+          for (const [n, l, t, d] of fs) {
+            const v = row ? row[n] : d;
+            if (t === 'check') h += `<label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="${n}" ${v ? 'checked' : ''} class="rounded border-slate-300 text-blue-600"> ${l}</label>`;
+            else if (O[t]) {
+              let o = []; try { o = await O[t](); } catch (x) { toast(x.message, 1); }
+              h += L(l, `<select name="${n}" data-t="${t}" class="mt-1 ${INP}">${o.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select>`);
+            } else h += L(l, `<input name="${n}" type="${t || 'text'}" value="${esc(v ?? '')}" required ${t === 'number' ? `step="${n === 'year' ? 1 : 'any'}" min="${MIN[n]}" ${n === 'year' ? 'max="2100"' : ''}` : ''} class="mt-1 ${INP}">`);
+          }
+          openM((row ? 'რედაქტირება: ' : 'ახალი: ') + e.o, `<form id="fm" class="space-y-3">${h}<button class="${BTN} w-full">შენახვა</button></form>`);
+          $('#fm').onsubmit = async ev => {
+            ev.preventDefault();
+            const b = {}; for (const x of ev.target.elements) if (x.name) b[x.name] = val(x);
+            try { await api(e.a + '/' + (row ? e.u(row.id) : e.c), row ? 'PUT' : 'POST', b); closeM(); toast('შენახულია'); render(); }
+            catch (er) { toast(er.message, 1); }
           };
+}
 
-show();
+function ask(label, fn) {
+          openM('წაშლის დადასტურება', `<p class="text-sm text-slate-600">ნამდვილად გსურთ წაშალოთ: <strong class="text-slate-900">${esc(label)}</strong>?</p><div class="flex justify-end gap-2 pt-2"><button id="no" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">გაუქმება</button><button id="yes" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">წაშლა</button></div>`);
+          $('#no').onclick = closeM; $('#yes').onclick = () => { closeM(); fn(); };
+}
+
+async function run(fn, msg, after) { try { await fn(); toast(msg); after(); } catch (e) { toast(e.message, 1); } }
+
+document.addEventListener('click', e => {
+          const a = e.target.closest('a[data-l]');
+          if (a) { e.preventDefault(); go(a.getAttribute('href')); return; }
+          const b = e.target.closest('button[data-a]'); if (!b) return;
+          const k = b.dataset.k, id = +b.dataset.id, r = D[k].find(x => x.id === id);
+          if (b.dataset.a === 'edit') form(k, r);
+          if (b.dataset.a === 'done') run(() => api('Route/CompleteRoute/' + id, 'PUT'), 'მარშრუტი დასრულდა', render);
+          if (b.dataset.a === 'del') ask(E[k].o + ' #' + id, () => run(() => api(E[k].a + '/' + E[k].d(id), 'DELETE'), 'წაიშალა', () => location.pathname.split('/')[2] ? go('/' + k) : render()));
+});
+
+// ---------- API log drawer ----------
+function drawLog() {
+          $('#logN').textContent = logs.length;
+          $('#loglist').innerHTML = logs.map(l => `<div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 space-y-1.5"><div class="flex justify-between gap-2"><div><b class="${l.m === 'DELETE' ? 'text-rose-400' : l.m === 'PUT' ? 'text-amber-400' : l.m === 'POST' ? 'text-emerald-400' : 'text-blue-400'}">${l.m}</b> <span class="text-slate-200">${esc(l.p)}</span></div><span class="${l.s < 400 ? 'text-emerald-400' : 'text-rose-400'}">${l.s} ${l.t}</span></div>${l.b ? `<pre class="text-[11px] text-slate-300 bg-slate-950/60 p-2 rounded-lg overflow-x-auto">${esc(JSON.stringify(l.b, null, 2))}</pre>` : ''}</div>`).join('') || '<p class="text-slate-500 text-center py-8">მოთხოვნები ჯერ არ არის</p>';
+}
+$('#logB').onclick = () => $('#drawer').classList.remove('hidden');
+$('#logX').onclick = () => $('#drawer').classList.add('hidden');
+$('#drawer').onclick = e => { if (e.target.id === 'drawer') $('#drawer').classList.add('hidden'); };
+$('#logC').onclick = () => { logs = []; drawLog(); };
+
+// ---------- sign in / register ----------
+const sign = d => { S = { token: d.token, role: d.role, email: d.email }; for (const k in S) localStorage.setItem(k, S[k]); render(); };
+const signOut = () => { S = {}; ['token', 'role', 'email'].forEach(k => localStorage.removeItem(k)); render(); };
+$('#out').onclick = signOut;
+const inp = (n, t = 'text', x = '') => `<input name="${n}" type="${t}" required ${x} class="mt-1 ${INP}">`;
+$('#fL').innerHTML = L('ელფოსტა', inp('email', 'email')) + L('პაროლი', inp('password', 'password')) + `<button class="${BTN} w-full">შესვლა</button>`;
+$('#fR').innerHTML = `<div class="grid grid-cols-2 gap-3">${L('სახელი', inp('firstName'))}${L('გვარი', inp('lastName'))}</div>` + L('ელფოსტა', inp('email', 'email')) + L('პაროლი (მინიმუმ 8 სიმბოლო)', inp('password', 'password', 'minlength="8"')) + `<button class="${BTN} w-full">რეგისტრაცია</button><p class="text-xs text-slate-500">ახალი ანგარიში იქმნება მძღოლის როლით (მხოლოდ ნახვა).</p>`;
+const tab = l => { $('#fL').classList.toggle('hidden', !l); $('#fR').classList.toggle('hidden', l); ['tL', 'tR'].forEach((id, i) => { const on = (i === 0) === l; $('#' + id).classList.toggle('bg-white', on); $('#' + id).classList.toggle('shadow-sm', on); $('#' + id).classList.toggle('text-slate-900', on); $('#' + id).classList.toggle('text-slate-600', !on); }); };
+$('#tL').onclick = () => tab(true); $('#tR').onclick = () => tab(false);
+for (const [f, p] of [['#fL', 'Auth/Login'], ['#fR', 'Auth/Register']])
+          $(f).onsubmit = async e => { e.preventDefault(); try { sign(await api(p, 'POST', Object.fromEntries(new FormData(e.target)))); } catch (x) { toast(x.message, 1); } };
+
+drawLog(); render();
     </script>
 </body>
 </html>

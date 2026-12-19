@@ -30,6 +30,7 @@ namespace StepExpress.WebAPI
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            ///////////////////// swagger (with "Authorize" button for JWT)
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
@@ -47,6 +48,7 @@ namespace StepExpress.WebAPI
                 });
             });
 
+            //////////////////// context
             builder.Services.AddDbContext<StepExpressDbContext>(options =>
             {
                 options.UseSqlServer
@@ -54,11 +56,13 @@ namespace StepExpress.WebAPI
                 .GetConnectionString("DefaultConnection"));
             });
 
+            //////////////////// repositories
             builder.Services.AddScoped<IDriverRepository, DriverRepository>();
             builder.Services.AddScoped<ITruckRepository, TruckRepository>();
             builder.Services.AddScoped<IRouteRepository, RouteRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
 
+            //////////////////// services
             builder.Services.AddScoped<IDriverService, DriverService>();
             builder.Services.AddScoped<ITruckService, TruckService>();
             builder.Services.AddScoped<IRouteService, RouteService>();
@@ -67,6 +71,7 @@ namespace StepExpress.WebAPI
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+            //////////////////// auth helpers
             var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                 ?? throw new InvalidOperationException("Jwt section is missing in appsettings");
 
@@ -74,6 +79,7 @@ namespace StepExpress.WebAPI
             builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
             builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
+            //////////////////// automapper
             builder.Services.AddAutoMapper(cf =>
             {
                 cf.AddProfile<DriverProfile>();
@@ -82,6 +88,7 @@ namespace StepExpress.WebAPI
                 cf.AddProfile<UserProfile>();
             });
 
+            //////////////////// jwt authentication
             builder.Services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -150,12 +157,14 @@ namespace StepExpress.WebAPI
             app.UseHttpsRedirection();
 
             app.UseDefaultFiles();   
-            app.UseStaticFiles();   
+            app.UseStaticFiles();    // serves the files from wwwroot
 
             app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();
+
+            app.MapFallbackToFile("index.html");
 
             app.Run();
         }
