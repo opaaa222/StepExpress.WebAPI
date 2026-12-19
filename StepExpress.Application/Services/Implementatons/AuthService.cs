@@ -10,17 +10,20 @@ namespace StepExpress.Application.Services.Implementatons
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserRepository _userRepository;
+        private readonly IDriverRepository _driverRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
         public AuthService(
             IUnitOfWork unitOfWork,
             IUserRepository userRepository,
+            IDriverRepository driverRepository,
             IPasswordHasher passwordHasher,
             IJwtTokenGenerator jwtTokenGenerator)
         {
             _unitOfWork = unitOfWork;
             _userRepository = userRepository;
+            _driverRepository = driverRepository;
             _passwordHasher = passwordHasher;
             _jwtTokenGenerator = jwtTokenGenerator;
         }
@@ -35,6 +38,16 @@ namespace StepExpress.Application.Services.Implementatons
                 || !_passwordHasher.Verify(loginDTO.Password, user.PasswordHash))
             {
                 throw new UnauthorizedAccessException("Invalid email or password");
+            }
+
+            if (user.DriverId.HasValue)
+            {
+                var driver = await _driverRepository.GetDriverByIdAsync(user.DriverId.Value);
+                if (driver == null || !driver.IsActive)
+                {
+                    throw new UnauthorizedAccessException(
+                        "Your driver account is inactive. Contact an administrator.");
+                }
             }
 
             return BuildResponse(user);
@@ -75,7 +88,7 @@ namespace StepExpress.Application.Services.Implementatons
                 PasswordHash = _passwordHasher.Hash(registerDTO.Password),
                 Role = UserRole.Driver,
                 IsActive = true,
-                Driver = driver   
+                Driver = driver 
             };
 
             await _userRepository.CreateUserAsync(user);

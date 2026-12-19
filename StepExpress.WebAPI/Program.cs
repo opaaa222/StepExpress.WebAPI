@@ -9,10 +9,9 @@ using StepExpress.Domain.Interfaces;
 using StepExpress.Infrastructure;
 using StepExpress.Infrastructure.Auth;
 using StepExpress.Infrastructure.Data;
+using StepExpress.Infrastructure.Repositories;
 using System.Text;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Authorization;
-using StepExpress.Infrastructure.Repositories;
 
 namespace StepExpress.WebAPI
 {
@@ -24,14 +23,13 @@ namespace StepExpress.WebAPI
 
             // Add services to the container.
 
-            
+            // Enums are shown as text ("Admin") in JSON and Swagger
             builder.Services.AddControllers()
                 .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
-          
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
@@ -56,22 +54,19 @@ namespace StepExpress.WebAPI
                 .GetConnectionString("DefaultConnection"));
             });
 
-       
             builder.Services.AddScoped<IDriverRepository, DriverRepository>();
             builder.Services.AddScoped<ITruckRepository, TruckRepository>();
             builder.Services.AddScoped<IRouteRepository, RouteRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
 
-            //////////////////// services
             builder.Services.AddScoped<IDriverService, DriverService>();
             builder.Services.AddScoped<ITruckService, TruckService>();
             builder.Services.AddScoped<IRouteService, RouteService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
-            
+
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            //////////////////// auth helpers
             var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                 ?? throw new InvalidOperationException("Jwt section is missing in appsettings");
 
@@ -79,7 +74,6 @@ namespace StepExpress.WebAPI
             builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
             builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
-            
             builder.Services.AddAutoMapper(cf =>
             {
                 cf.AddProfile<DriverProfile>();
@@ -88,7 +82,6 @@ namespace StepExpress.WebAPI
                 cf.AddProfile<UserProfile>();
             });
 
-           
             builder.Services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -104,6 +97,27 @@ namespace StepExpress.WebAPI
                         IssuerSigningKey = new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(jwtSettings.Key))
                     };
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = async context =>
+                        {
+                            var claim = context.Principal?.FindFirst("driverId")?.Value;
+                            if (int.TryParse(claim, out var driverId))
+                            {
+                                var db = context.HttpContext.RequestServices
+                                    .GetRequiredService<StepExpressDbContext>();
+
+                                var isActive = await db.Drivers
+                                    .AnyAsync(d => d.Id == driverId && d.IsActive);
+
+                                if (!isActive)
+                                {
+                                    context.Fail("Driver is inactive");
+                                }
+                            }
+                        }
+                    };
                 });
 
             builder.Services.AddAuthorization();
@@ -112,7 +126,6 @@ namespace StepExpress.WebAPI
 
             var app = builder.Build();
 
-            
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<StepExpressDbContext>();
@@ -135,8 +148,9 @@ namespace StepExpress.WebAPI
             }
 
             app.UseHttpsRedirection();
-            app.UseDefaultFiles();
-            app.UseStaticFiles();
+
+            app.UseDefaultFiles();   
+            app.UseStaticFiles();   
 
             app.UseAuthentication();
             app.UseAuthorization();

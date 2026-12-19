@@ -22,6 +22,15 @@ namespace StepExpress.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<ICollection<Route>> GetRoutesByDriverIdAsync(int driverId)
+        {
+            return await _context.Routes
+                .Include(r => r.Driver)
+                .Include(r => r.Truck)
+                .Where(r => r.DriverId == driverId)
+                .ToListAsync();
+        }
+
         public async Task<Route?> GetRouteByIdAsync(int id)
         {
             return await _context.Routes

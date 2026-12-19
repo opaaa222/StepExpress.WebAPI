@@ -505,6 +505,7 @@ async function api(path, method = 'GET', body) {
           return text ? JSON.parse(text) : null;
 }
 
+const MIN = { distance: 0.01, grossWaight: 0.01, year: 1900 };
 const yn = (a, b) => v => `<span class="pill ${v ? '' : 'off'}">${v ? a : b}</span>`;
 const V = {
           drivers: { t: 'Drivers', l: 'Driver/GetAllDrivers', c: 'Driver/CreateDriver',
@@ -535,15 +536,15 @@ const O = {
 
 async function load() {
           const v = V[cur], admin = role === 'Admin';
-          $('#title').textContent = v.t;
+          $('#title').textContent = role !== 'Admin' && cur === 'routes' ? 'My routes' : v.t;
           $('#add').classList.toggle('hide', !admin);
           $('#tbl').innerHTML = '<tbody><tr><td class="empty">Loading…</td></tr></tbody>';
           try { rows = await api(v.l); } catch (e) { rows = []; toast(e.message, 1); }
-          const act = admin && v.u;
+          const act = (admin && v.u) || cur === 'routes';
           const head = v.cols.map(c => `<th>${c[1]}</th>`).join('') + (act ? '<th></th>' : '');
           const body = rows.map(r => '<tr>' + v.cols.map(c => `<td>${c[2] ? c[2](r[c[0]]) : esc(r[c[0]] ?? '–')}</td>`).join('') +
-            (act ? `<td class="act">${cur === 'routes' && !r.completed ? `<button class="lnk" data-a="done" data-id="${r.id}">Mark completed</button>` : ''}<button class="lnk" data-a="edit" data-id="${r.id}">Edit</button><button class="lnk del" data-a="del" data-id="${r.id}">Delete</button></td>` : '') + '</tr>').join('');
-          $('#tbl').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td class="empty" colspan="9">Nothing here yet. Use “Add new” to create the first one.</td></tr>'}</tbody>`;
+            (act ? `<td class="act">${cur === 'routes' && !r.completed ? `<button class="lnk" data-a="done" data-id="${r.id}">Mark completed</button>` : ''}${admin && v.u ? `<button class="lnk" data-a="edit" data-id="${r.id}">Edit</button><button class="lnk del" data-a="del" data-id="${r.id}">Delete</button>` : ''}</td>` : '') + '</tr>').join('');
+          $('#tbl').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || '<tr><td class="empty" colspan="9">' + (admin ? 'Nothing here yet. Use “Add new” to create the first one.' : 'Nothing here yet.') + '</td></tr>'}</tbody>`;
 }
 
 async function run(fn, msg) { try { await fn(); toast(msg); load(); } catch (e) { toast(e.message, 1); } }
@@ -553,7 +554,7 @@ $('#tbl').onclick = e => {
           const r = rows.find(x => x.id == b.dataset.id), v = V[cur];
           if (b.dataset.a === 'edit') form(r);
           if (b.dataset.a === 'del' && confirm(cur === 'drivers' ? 'Permanently delete this driver and their account? This cannot be undone.' : 'Delete this item?')) run(() => api(v.d(r.id), 'DELETE'), 'Deleted');
-          if (b.dataset.a === 'done') run(() => api(v.u(r.id), 'PUT', { origin: r.origin, destination: r.destination, distance: r.distance, completed: true }), 'Route marked as completed');
+          if (b.dataset.a === 'done') run(() => api('Route/CompleteRoute/' + r.id, 'PUT'), 'Route marked as completed');
 };
 
 async function form(row) {
@@ -567,7 +568,7 @@ async function form(row) {
             else if (O[t]) {
               let o = []; try { o = await O[t](); } catch (e) { toast(e.message, 1); }
               html += `<label>${l}<select name="${n}" data-t="${t}">${o.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('')}</select></label>`;
-            } else html += `<label>${l}<input name="${n}" type="${t || 'text'}" ${t === 'number' ? 'step="any"' : ''} value="${esc(val ?? '')}" required></label>`;
+            } else html += `<label>${l}<input name="${n}" type="${t || 'text'}" ${t === 'number' ? `step="${n === 'year' ? 1 : 'any'}" ${MIN[n] != null ? 'min="' + MIN[n] + '"' : ''} ${n === 'year' ? 'max="2100"' : ''}` : ''} value="${esc(val ?? '')}" required></label>`;
           }
           $('#fields').innerHTML = html;
           $('#dlg').showModal();
