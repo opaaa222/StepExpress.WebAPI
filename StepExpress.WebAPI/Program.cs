@@ -75,6 +75,18 @@ namespace StepExpress.WebAPI
             var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                 ?? throw new InvalidOperationException("Jwt section is missing in appsettings");
 
+            // The key is a secret: it lives in user-secrets (development) or in an environment variable (production)
+            if (jwtSettings.Key.Length < 32)
+            {
+                throw new InvalidOperationException(
+                    "Jwt:Key is missing or shorter than 32 characters. " +
+                    "Set it with: dotnet user-secrets set \"Jwt:Key\" \"<long random text>\" --project StepExpress.WebAPI");
+            }
+
+            //if (jwtSettings.Key.Length < 32)
+            //{
+            //    throw new InvalidOperationException("Jwt:Key is missing or too short");
+            //}
             builder.Services.AddSingleton(jwtSettings);
             builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
             builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -105,6 +117,7 @@ namespace StepExpress.WebAPI
                             Encoding.UTF8.GetBytes(jwtSettings.Key))
                     };
 
+                   
                     options.Events = new JwtBearerEvents
                     {
                         OnTokenValidated = async context =>
@@ -129,10 +142,11 @@ namespace StepExpress.WebAPI
 
             builder.Services.AddAuthorization();
 
-            
+            //////////////////
 
             var app = builder.Build();
 
+            // Create the first Admin if there are no users yet
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<StepExpressDbContext>();
@@ -157,7 +171,7 @@ namespace StepExpress.WebAPI
             app.UseHttpsRedirection();
 
             app.UseDefaultFiles();   
-            app.UseStaticFiles();    // serves the files from wwwroot
+            app.UseStaticFiles();   
 
             app.UseAuthentication();
             app.UseAuthorization();

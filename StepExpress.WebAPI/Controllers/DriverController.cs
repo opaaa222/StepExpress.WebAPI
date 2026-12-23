@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
+using StepExpress.Domain.Models.Constants;
 using StepExpress.Domain.Models.DTOs.DriverDTOs;
 
 namespace StepExpress.WebAPI.Controllers
@@ -35,7 +36,7 @@ namespace StepExpress.WebAPI.Controllers
             return Ok(driver);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpPost]
         public async Task<IActionResult> CreateDriver(CreateDriverDTO createDriverDTO)
         {
@@ -43,7 +44,8 @@ namespace StepExpress.WebAPI.Controllers
             return Created();
         }
 
-        [Authorize(Roles = "Admin")]
+        // id comes from the query string: PUT api/Driver/UpdateDriver?id=1
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpPut]
         public async Task<IActionResult> UpdateDriver(
             [FromQuery] int id, [FromBody] UpdateDriverDTO updateDriverDTO)
@@ -59,7 +61,8 @@ namespace StepExpress.WebAPI.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        // id comes from the route: PUT api/Driver/UpdateDriverFromRouteparams/1
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDriverFromRouteparams(
             int id, [FromBody] UpdateDriverDTO updateDriverDTO)
@@ -75,7 +78,7 @@ namespace StepExpress.WebAPI.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteDriver(int id)
         {

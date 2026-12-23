@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StepExpress.Application.Services.Interfaces;
+using StepExpress.Domain.Models.Constants;
 using StepExpress.Domain.Models.DTOs.RouteDTOs;
 
 namespace StepExpress.WebAPI.Controllers
@@ -19,7 +20,7 @@ namespace StepExpress.WebAPI.Controllers
 
         private int? CurrentDriverId()
         {
-            if (User.IsInRole("Admin"))
+            if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Manager))
             {
                 return null;
             }
@@ -44,7 +45,7 @@ namespace StepExpress.WebAPI.Controllers
             return Ok(route);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpPost]
         public async Task<IActionResult> CreateRoute(CreateRouteDTO createRouteDTO)
         {
@@ -63,7 +64,7 @@ namespace StepExpress.WebAPI.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateRoute(int id, [FromBody] UpdateRouteDTO updateRouteDTO)
         {
@@ -96,7 +97,7 @@ namespace StepExpress.WebAPI.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = AppRoles.Staff)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRoute(int id)
         {
